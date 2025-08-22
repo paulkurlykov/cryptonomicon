@@ -71,6 +71,18 @@ self.onconnect = e => {
       const send = () => websocket && websocket.readyState === WebSocket.OPEN && websocket.send(request);
       websocket?.readyState === WebSocket.OPEN ? send() : websocket?.addEventListener('open', send, { once: true });
     }
+
+    if (type === 'ADD-SUB') {
+      const { tickerName, currency } = payload;
+
+      addSubscriberOfTicker(tickerName, currency);
+    }
+
+    if (type === 'REMOVE-SUB') {
+      const { tickerName, currency } = payload;
+
+      removeSubscriberOfTicker(tickerName, currency);
+    }
   });
 
   port.start();
@@ -96,7 +108,7 @@ function extractCurrencyNameFromRequest(str) {
   return match ? match[1] : '';
 }
 
-export function addSubscriberOfTicker(tickerName, currency = 'USD') {
+function addSubscriberOfTicker(tickerName, currency = 'USD') {
   const request = JSON.stringify({
     action: 'SubAdd',
     subs: [`5~CCCAGG~${tickerName}~${currency}`]
@@ -105,7 +117,7 @@ export function addSubscriberOfTicker(tickerName, currency = 'USD') {
   websocket.send(request);
 }
 
-export function removeSubscriberOfTicker(tickerName, currency = 'USD') {
+function removeSubscriberOfTicker(tickerName, currency = 'USD') {
   const request = JSON.stringify({
     action: 'SubRemove',
     subs: [`5~CCCAGG~${tickerName}~${currency}`]

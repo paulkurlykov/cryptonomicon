@@ -143,8 +143,12 @@
 </template>
 
 <script>
-import { getFullCoinList, subscribeToTickersOnWs } from '@/api/index.js';
-import { addSubscriberOfTicker, removeSubscriberOfTicker } from '@/workers/websocket.worker.js';
+import {
+  getFullCoinList,
+  subscribeToTickersOnWs,
+  addSubscriberOfTicker,
+  removeSubscriberOfTicker
+} from '@/api/index.js';
 import TickerItem from './components/TickerItem.vue';
 
 export default {
