@@ -1,0 +1,39 @@
+{
+    "name": "cryptonomicon",
+    "version": "0.0.0",
+    "description": "This template should help get you started developing with Vue 3 in Vite.",
+    "license": "ISC",
+    "author": "",
+    "type": "commonjs",
+    "main": "vite.config.js",
+    "scripts": {
+        "dev": "vite",
+        "build": "vite build",
+        "preview": "vite preview --port 4173",
+        "lint": "eslint . --ext .vue,.js,.jsx,.cjs,.mjs --fix --ignore-path .gitignore"
+    },
+    "dependencies": {
+        "vue": "^2.7.7",
+        "vue-router": "^3.5.4"
+    },
+    "devDependencies": {
+        "@babel/eslint-parser": "^7.27.1",
+        "@rushstack/eslint-patch": "^1.1.0",
+        "@tailwindcss/forms": "^0.5.10",
+        "@vitejs/plugin-legacy": "^2.0.0",
+        "@vitejs/plugin-vue2": "^1.1.2",
+        "@vitejs/plugin-vue2-jsx": "^1.0.2",
+        "@vue/eslint-config-prettier": "^7.0.0",
+        "autoprefixer": "^10.4.21",
+        "eslint": "^8.57.1",
+        "eslint-config-prettier": "^10.1.5",
+        "eslint-plugin-prettier": "^5.4.1",
+        "eslint-plugin-vue": "^9.33.0",
+        "postcss": "^8.5.4",
+        "prettier": "^2.8.8",
+        "tailwindcss": "^3.4.17",
+        "terser": "^5.14.2",
+        "vite": "^3.0.2",
+        "vue-eslint-parser": "^10.1.3"
+    }
+}
