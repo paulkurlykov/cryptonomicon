@@ -2,7 +2,6 @@
 const API_KEY = 'b5959faf85ab649e82c170e837feebf2da84cff6735c153b3a5004c1f2af47c3';
 const API_WS_URL = `wss://streamer.cryptocompare.com/v2`;
 
-// ws-worker.js (классический скрипт, не модуль)
 const ports = [];
 let websocket = null;
 let newTicker;
@@ -44,7 +43,7 @@ self.onconnect = e => {
               };
 
               //   handleNewTicker(newTicker);
-              postMessage({ type: 'TICKER_UPDATE', payload: newTicker });
+              broadcast({ type: 'TICKER_UPDATE', payload: newTicker });
             }
           }
 
@@ -56,7 +55,7 @@ self.onconnect = e => {
             };
 
             // handleNewTicker(newTicker);
-            postMessage({ type: 'TICKER_UPDATE', payload: newTicker });
+            broadcast({ type: 'TICKER_UPDATE', payload: newTicker });
           }
           broadcast({ type: 'MESSAGE', payload: msg.data });
         });

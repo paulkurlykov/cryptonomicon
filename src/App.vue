@@ -106,9 +106,10 @@
 
       <section v-if="selectedTicker" class="relative">
         <h3 class="text-lg leading-6 font-medium text-gray-900 my-8">WTF - {{ selectedTicker.name }}</h3>
-        <div class="flex gap-1 items-end border-gray-600 border-b border-l h-64">
+        <div ref="graphBox" class="flex gap-1 items-end border-gray-600 border-b border-l h-64">
           <div
             v-for="(bar, i) in normalizedGraph"
+            ref="graphItem"
             :key="i"
             :style="{ height: `${bar}%` }"
             class="bg-purple-800 border w-10"
@@ -166,10 +167,16 @@ export default {
       graph: [],
       coinList: [],
       intervals: {},
-      itemsPerPage: 4
+      itemsPerPage: 4,
+      windowWidth: window.innerWidth,
+      graphBoxWidth: 0,
+      graphItemWidth: 0
     };
   },
   computed: {
+    maxGraphItemsLength() {
+      return Math.floor(this.graphBoxWidth / this.graphItemWidth) - 1 || 69;
+    },
     paginatedTickers() {
       const start = this.itemsPerPage * (this.currentPage - 1);
       const end = this.currentPage * this.itemsPerPage;
@@ -225,6 +232,9 @@ export default {
       if (this.paginatedTickers.length === 0 && this.currentPage > 1) {
         this.prevPage();
       }
+    },
+    windowWidth() {
+      this.$forceUpdate();
     }
   },
   created() {
@@ -238,13 +248,16 @@ export default {
       this.tickerFilterValue = filter;
     }
 
-    console.log('GO');
-
     this.addQueryParametrToURL('currentPage', this.currentPage);
     this.updateTickers();
   },
   mounted() {
     this.setFullCoinList();
+    window.addEventListener('resize', this.handleResizeWindow);
+    this.updateElementsWidth();
+  },
+  beforeDestroy() {
+    window.removeEventListener('resize', this.handleResizeWindow);
   },
   methods: {
     addNewTicker() {
@@ -277,6 +290,10 @@ export default {
       await subscribeToTickersOnWs(this.tickerNames, newTicker => {
         this.tickers = this.tickers.map(ticker => {
           if (ticker.name === newTicker.name) {
+            if (this.selectedTicker?.name === newTicker.name) {
+              this.graph.push(newTicker.value);
+              this.graph.length > this.maxGraphItemsLength && this.graph.shift();
+            }
             return {
               ...ticker,
               value: newTicker.value,
@@ -286,6 +303,13 @@ export default {
           return ticker;
         });
       });
+    },
+
+    updateElementsWidth() {
+      if (this.graph.length) {
+        this.graphBoxWidth = this.$refs.graphBox.clientWidth;
+        this.graphItemWidth = this.$refs.graphItem[0].clientWidth;
+      }
     },
     handleDeleteTicker(cur) {
       const currentData = JSON.parse(localStorage.getItem('tickers'));
@@ -346,6 +370,10 @@ export default {
       if (e.key === 'Enter') {
         this.addNewTicker();
       }
+    },
+    handleResizeWindow() {
+      this.windowWidth = window.innerWidth;
+      this.updateElementsWidth();
     }
   }
 };
