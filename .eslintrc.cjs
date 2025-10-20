@@ -33,7 +33,18 @@ module.exports = {
     'no-console': 'warn',
     'no-debugger': 'warn',
     // отключает ошибку, которая требует сложного имения компонента Vue
-    'vue/multi-word-component-names': 'off'
+    'vue/multi-word-component-names': 'off',
+    'vue/max-attributes-per-line': [
+      'error',
+      {
+        singleline: {
+          max: 1
+        },
+        multiline: {
+          max: 1
+        }
+      }
+    ]
   },
   // настройка парсера
   parserOptions: {
