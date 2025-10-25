@@ -1,58 +1,15 @@
 <template>
   <div class="container mx-auto flex flex-col items-center bg-gray-100 p-4">
     <div class="container">
-      <section>
-        <div class="flex">
-          <div class="max-w-xs">
-            <label
-              for="wallet"
-              class="block text-sm font-medium text-gray-700"
-              >Тикер</label
-            >
-            <div class="flex flex-col gap-2">
-              <div class="mt-1 relative rounded-md shadow-md">
-                <input
-                  type="text"
-                  name="wallet"
-                  id="wallet"
-                  class="block w-full pr-10 uppercase border-gray-300 text-gray-900 focus:outline-none focus:ring-gray-500 focus:border-gray-500 sm:text-md rounded-md placeholder:text-sm"
-                  placeholder="Например DOGE"
-                  v-model="tickerInputValue"
-                  @focus="removeTickerErrorMessage"
-                  @keydown="handleInputKeydown"
-                />
-              </div>
-              <div
-                v-if="filteredCoinList.length"
-                class="flex bg-white shadow-md p-1 rounded-md shadow-md flex-wrap"
-              >
-                <span
-                  v-for="(t, i) in filteredCoinList"
-                  :key="i"
-                  @click="pasteTickerName(t)"
-                  class="inline-flex items-center px-2 m-1 rounded-md text-xs font-medium bg-gray-300 text-gray-800 cursor-pointer"
-                >
-                  {{ t }}
-                </span>
-              </div>
-            </div>
-            <div
-              v-if="tickerErrorMessage"
-              class="text-sm text-red-600"
-            >
-              {{ tickerErrorMessage }}
-            </div>
-          </div>
-        </div>
-        <AddButton @click="addNewTicker">
-          <IconBase
-            :icon="iconPlus"
-            :color="'#ffffff'"
-            :size="24"
-          />
-          Добавить
-        </AddButton>
-      </section>
+      <AddTickers
+        v-model="tickerInputValue"
+        :coinList="filteredCoinList"
+        :ticker-error-message="tickerErrorMessage"
+        @click-on-btn="addNewTicker"
+        @on-focus="removeTickerErrorMessage"
+        @on-keydown="handleInputKeydown"
+        @click-on-suggestion="pasteTickerName($event)"
+      />
 
       <hr
         v-if="tickers.length"
@@ -63,48 +20,22 @@
 
       <section class="flex flex-col">
         <div class="flex justify-between">
-          <div class="flex gap-10">
-            <span class="text-2xl self-center">Filter</span>
-            <input
-              class="shadow-md block w-full pr-10 border-gray-300 text-gray-900 focus:outline-none focus:ring-gray-500 focus:border-gray-500 sm:text-xl rounded-md"
-              type="text"
-              v-model="tickerFilterValue"
-            />
-          </div>
-          <div
+          <TextFilter v-model="tickerFilterValue" />
+          <PaginationControl
             v-if="filteredTickers.length > 4"
-            class="mr-16 flex justify-between gap-4"
-          >
-            <button
-              class="active:translate-y-1 transition-all"
-              :class="{ invisible: currentPage == '1' }"
-              @click="prevPage"
-            >
-              ←
-            </button>
-            <span>{{ currentPage }}</span>
-            <button
-              class="active:translate-y-1 transition-all"
-              :class="{ invisible: currentPage == totalPages }"
-              @click="nextPage"
-            >
-              →
-            </button>
-          </div>
+            :current-page="currentPage"
+            :total-pages="totalPages"
+            @click-on-back="prevPage"
+            @click-on-next="nextPage"
+          />
         </div>
 
-        <dl class="mt-5 grid grid-cols-1 gap-5 sm:grid-cols-4">
-          <TickerItem
-            v-for="ticker in paginatedTickers"
-            :key="ticker.name"
-            :ticker="ticker"
-            :class="{
-              'border-4': selectedTicker?.name === ticker?.name
-            }"
-            @delete-ticker="handleDeleteTicker"
-            @select-ticker="handleSelectTicker"
-          />
-        </dl>
+        <Tickers
+          :paginated-tickers="paginatedTickers"
+          :selected-ticker="selectedTicker"
+          @delete-ticker="handleDeleteTicker"
+          @select-ticker="handleSelectTicker"
+        />
       </section>
       <hr
         v-if="tickers.length"
@@ -117,30 +48,11 @@
         v-if="selectedTicker"
         class="relative"
       >
-        <h3 class="text-lg leading-6 font-medium text-gray-900 my-8">WTF - {{ selectedTicker.name }}</h3>
-        <div
-          ref="graphBox"
-          class="flex gap-1 items-end border-gray-600 border-b border-l h-64"
-        >
-          <div
-            v-for="(bar, i) in normalizedGraph"
-            ref="graphItem"
-            :key="i"
-            :style="{ height: `${bar}%` }"
-            class="bg-purple-800 border w-10"
-          ></div>
-        </div>
-        <button
-          @click="hideGraphs"
-          type="button"
-          class="absolute top-0 right-0"
-        >
-          <IconBase
-            :icon="iconCross"
-            :size="30"
-            :color="'rgb(107 33 168)'"
-          />
-        </button>
+        <Graph
+          :graph-items="normalizedGraph"
+          :selected-ticker="selectedTicker"
+          @hide-graphs="hideGraphs"
+        />
       </section>
     </div>
   </div>
@@ -153,14 +65,15 @@ import {
   addSubscriberOfTicker,
   removeSubscriberOfTicker
 } from '@/api/index.js';
-import TickerItem from './components/TickerItem.vue';
-import IconBase from './components/IconBase.vue';
 import iconCross from './assets/close-cross-in-circular-outlined-interface-button-svgrepo-com.svg';
-import iconPlus from './assets/iconPlus.svg';
-import AddButton from './components/AddButton.vue';
+import AddTickers from './components/AddTickers/AddTickers.vue';
+import TextFilter from '@/components/TextFilter/TextFilter.vue';
+import PaginationControl from './components/Pagination/PaginationControl.vue';
+import Tickers from '@/components/Tickers/Tickers.vue';
+import Graph from '@/components/Graph/Graph.vue';
 
 export default {
-  components: { TickerItem, IconBase, AddButton },
+  components: { Tickers, AddTickers, TextFilter, PaginationControl, Graph },
   data() {
     return {
       tickerInputValue: '',
@@ -178,8 +91,7 @@ export default {
       windowWidth: window.innerWidth,
       graphBoxWidth: 0,
       graphItemWidth: 0,
-      iconCross,
-      iconPlus
+      iconCross
     };
   },
   computed: {
@@ -260,7 +172,7 @@ export default {
     this.addQueryParametrToURL('currentPage', this.currentPage);
     this.updateTickers();
   },
-  mounted() {
+  mounted() { 
     this.setFullCoinList();
     window.addEventListener('resize', this.handleResizeWindow);
     this.updateElementsWidth();
@@ -329,6 +241,7 @@ export default {
       removeSubscriberOfTicker(cur);
     },
     handleSelectTicker(ticker) {
+      console.log(ticker);
       if (this.selectedTicker && this.selectedTicker.name === ticker.name) {
         return;
       }
