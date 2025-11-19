@@ -1,6 +1,6 @@
 <template>
   <section>
-    <div class="flex-inline flex-col">
+    <div class="flex flex-col">
       <TextInputTickerVue
         :value="value"
         :coin-list="coinList"
@@ -18,6 +18,12 @@
           :size="24"
         />
         Добавить
+      </AddButton>
+      <AddButton
+        @click="handleOpenModal"
+        class="py-4 px-4"
+      >
+        Открыть модалку
       </AddButton>
     </div>
   </section>
@@ -43,6 +49,10 @@ export default {
     },
     tickerErrorMessage: {
       type: String
+    },
+    testPropSync: {
+      type: String,
+      default: 'default'
     }
   },
   data() {
@@ -52,7 +62,12 @@ export default {
   },
   computed: {},
   created() {},
-  methods: {}
+  methods: {
+    handleOpenModal() {
+      this.$emit('update:testPropSync', 'borabora');
+      this.$emit('open-modal');
+    }
+  }
 };
 </script>
 

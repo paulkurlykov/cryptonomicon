@@ -5,10 +5,12 @@
         v-model="tickerInputValue"
         :coinList="filteredCoinList"
         :ticker-error-message="tickerErrorMessage"
+        :test-prop-sync.sync="testPropSync"
         @click-on-btn="addNewTicker"
         @on-focus="removeTickerErrorMessage"
         @on-keydown="handleInputKeydown"
         @click-on-suggestion="pasteTickerName($event)"
+        @open-modal="handleOpenModal"
       />
 
       <hr
@@ -55,6 +57,8 @@
         />
       </section>
     </div>
+
+    <ModalRoot />
   </div>
 </template>
 
@@ -71,9 +75,12 @@ import TextFilter from '@/components/TextFilter/TextFilter.vue';
 import PaginationControl from './components/Pagination/PaginationControl.vue';
 import Tickers from '@/components/Tickers/Tickers.vue';
 import Graph from '@/components/Graph/Graph.vue';
+import ModalBus from '@/events/modalBus.js';
+import ModalRoot from '@/components/Modal/ModalRoot.vue';
+import DangerModal from './components/Modal/DangerModal.vue';
 
 export default {
-  components: { Tickers, AddTickers, TextFilter, PaginationControl, Graph },
+  components: { Tickers, AddTickers, TextFilter, PaginationControl, Graph, ModalRoot },
   data() {
     return {
       tickerInputValue: '',
@@ -91,7 +98,15 @@ export default {
       windowWidth: window.innerWidth,
       graphBoxWidth: 0,
       graphItemWidth: 0,
-      iconCross
+      iconCross,
+      testPropSync: 'toster',
+
+      modaPayload: {
+        modalComponent: DangerModal,
+        modalProps: {},
+        modalOptions: {},
+        modalEventListeners: {}
+      }
     };
   },
   computed: {
@@ -172,7 +187,7 @@ export default {
     this.addQueryParametrToURL('currentPage', this.currentPage);
     this.updateTickers();
   },
-  mounted() { 
+  mounted() {
     this.setFullCoinList();
     window.addEventListener('resize', this.handleResizeWindow);
     this.updateElementsWidth();
@@ -296,6 +311,12 @@ export default {
     handleResizeWindow() {
       this.windowWidth = window.innerWidth;
       this.updateElementsWidth();
+    },
+    handleOpenModal() {
+      ModalBus.$emit('open-modal', this.modaPayload);
+    },
+    handleCloseModal() {
+      ModalBus.$emit('close-modal');
     }
   }
 };
